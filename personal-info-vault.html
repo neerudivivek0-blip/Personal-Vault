@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FDFCF9;
+    --surface2: #EEEAE2;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #9B9590;
+    --accent: #2D5A4E;
+    --accent-light: #E8F2EE;
+    --accent-mid: #4A8A77;
+    --danger: #8B2E2E;
+    --danger-light: #F5EAEA;
+    --gold: #8A6C2E;
+    --gold-light: #F5F0E8;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151310;
+      --surface: #1E1B18;
+      --surface2: #272320;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.14);
+      --text: #F0EDE8;
+      --text2: #9B958E;
+      --text3: #6B6560;
+      --accent: #5CBFA0;
+      --accent-light: #1A2E28;
+      --accent-mid: #4A9A82;
+      --danger: #D97070;
+      --danger-light: #2A1A1A;
+      --gold: #C4A050;
+      --gold-light: #2A2010;
+    }
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .header-actions { display: flex; gap: 10px; }
+
+  /* ─── Layout ─── */
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 68px);
+  }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    padding: 0 10px;
+    margin: 12px 0 6px;
+  }
+  .sidebar-label:first-child { margin-top: 0; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 400;
+    transition: all 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; }
+
+  /* ─── Main ─── */
+  main { padding: 2rem; overflow-y: auto; }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    letter-spacing: -0.4px;
+    line-height: 1.1;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  /* ─── Info card (display mode) ─── */
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .info-card:hover { box-shadow: var(--shadow-lg); }
+  .info-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-category {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .card-category.gold { background: var(--gold-light); color: var(--gold); }
+  .card-category.red { background: var(--danger-light); color: var(--danger); }
+  .info-card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    margin: 0.75rem 1.25rem 0.25rem;
+  }
+  .info-card-body {
+    padding: 0.25rem 1.25rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field-row {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    min-width: 80px;
+  }
+  .field-value {
+    font-size: 13px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .field-value.sensitive {
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.05em;
+  }
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn svg { width: 14px; height: 14px; stroke: currentColor; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-danger {
+    background: var(--danger-light);
+    border-color: transparent;
+    color: var(--danger);
+  }
+  .btn-danger:hover { opacity: 0.8; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ─── Modal ─── */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: min(560px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border2);
+  }
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 1.5rem;
+  }
+  .form-grid { display: grid; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 9px 12px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent-mid); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1.5rem; }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    color: var(--text3);
+    text-align: center;
+    gap: 12px;
+  }
+  .empty-state svg { width: 40px; height: 40px; stroke: var(--text3); opacity: 0.5; }
+  .empty-state p { font-size: 14px; max-width: 260px; line-height: 1.6; }
+
+  /* ─── Search ─── */
+  .search-wrap {
+    position: relative;
+    max-width: 320px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    stroke: var(--text3);
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent-mid); }
+
+  /* ─── Password toggle ─── */
+  .pwd-wrap { position: relative; }
+  .pwd-wrap input { width: 100%; padding-right: 36px; }
+  .pwd-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    padding: 2px;
+  }
+  .pwd-toggle svg { width: 15px; height: 15px; stroke: currentColor; display: block; }
+
+  /* ─── View section ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── Stats bar ─── */
+  .stats-bar {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-pill strong { color: var(--text); font-weight: 500; }
+
+  /* ─── Personal profile ─── */
+  .profile-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+  .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .profile-info h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+  .profile-info p { font-size: 13px; color: var(--text2); }
+  .profile-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin-top: 1.25rem;
+  }
+  .pf-item {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .pf-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .pf-value { font-size: 14px; color: var(--text); }
+
+  /* ─── Lock Screen ─── */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  #lockScreen.hidden { display: none; }
+  .lock-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 2.5rem 2.5rem 2rem;
+    width: min(400px, 92vw);
+    box-shadow: 0 16px 60px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .lock-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+  .lock-icon svg { width: 28px; height: 28px; stroke: var(--accent); }
+  .lock-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 4px;
+    text-align: center;
+  }
+  .lock-sub {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 1.75rem;
+    text-align: center;
+  }
+  .lock-input-wrap {
+    width: 100%;
+    position: relative;
+    margin-bottom: 10px;
+  }
+  .lock-input {
+    width: 100%;
+    padding: 13px 44px 13px 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 18px;
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.2em;
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: center;
+  }
+  .lock-input:focus { border-color: var(--accent-mid); }
+  .lock-input.error { border-color: var(--danger); animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+  .lock-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    padding: 4px;
+  }
+  .lock-toggle svg { width: 17px; height: 17px; stroke: currentColor; display: block; }
+  .lock-error {
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 18px;
+    text-align: center;
+    margin-bottom: 10px;
+    transition: opacity 0.2s;
+  }
+  .lock-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    margin-bottom: 1.25rem;
+  }
+  .lock-btn:hover { opacity: 0.9; }
+  .lock-btn:active { transform: scale(0.98); }
+  .lock-hint {
+    font-size: 11px;
+    color: var(--text3);
+    text-align: center;
+  }
+  .lock-hint a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .lock-dots {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .lock-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .lock-dot.filled { background: var(--accent); border-color: var(--accent); }
+
+  /* Change password section */
+  .change-pwd-area {
+    margin-top: 0.75rem;
+    width: 100%;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .change-pwd-area.open { display: flex; }
+  .change-pwd-area input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .change-pwd-area input:focus { border-color: var(--accent-mid); }
+  .change-pwd-label { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 2px; }
+
+  /* ─── Toast ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--text);
+    color: var(--surface);
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div class="lock-title">Personal Vault</div>
+    <div class="lock-sub" id="lockSub">Enter your password to continue</div>
+
+    <div class="lock-dots" id="lockDots">
+      <div class="lock-dot" id="dot0"></div>
+      <div class="lock-dot" id="dot1"></div>
+      <div class="lock-dot" id="dot2"></div>
+      <div class="lock-dot" id="dot3"></div>
+    </div>
+
+    <div class="lock-input-wrap">
+      <input class="lock-input" type="password" id="lockInput" placeholder="••••••••" maxlength="32" autocomplete="current-password" oninput="onLockInput()" onkeydown="if(event.key==='Enter')tryUnlock()">
+      <button class="lock-toggle" onclick="toggleLockMask()" title="Show/hide">
+        <svg id="lockEye" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="lock-error" id="lockError"></div>
+    <button class="lock-btn" onclick="tryUnlock()">Unlock Vault</button>
+    <div class="lock-hint">
+      First time? <a onclick="toggleSetup()">Set a password</a>
+      &nbsp;·&nbsp;
+      <a onclick="toggleChangePwd()">Change password</a>
+    </div>
+
+    <!-- Set / Change password area -->
+    <div class="change-pwd-area" id="changePwdArea">
+      <div class="change-pwd-label" id="changePwdLabel">Choose a new password</div>
+      <input type="password" id="newPwd1" placeholder="New password" autocomplete="new-password">
+      <input type="password" id="newPwd2" placeholder="Confirm password" autocomplete="new-password">
+      <button class="lock-btn" style="margin-bottom:0" onclick="setNewPassword()">Save password</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">Personal <span>Vault</span></div>
+  <div class="header-actions">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" type="text" placeholder="Search vault…" id="searchInput">
+    </div>
+    <button class="btn btn-primary" onclick="openAddModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Add entry
+    </button>
+    <button class="btn" onclick="lockVault()" title="Lock vault">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Lock
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <button class="nav-item active" onclick="showView('profile', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </button>
+    <button class="nav-item" onclick="showView('all', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      All entries
+    </button>
+
+    <div class="sidebar-label">Categories</div>
+    <button class="nav-item" onclick="showView('identity', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Identity & IDs
+    </button>
+    <button class="nav-item" onclick="showView('finance', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"/></svg>
+      Finance & Banking
+    </button>
+    <button class="nav-item" onclick="showView('medical', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      Medical & Health
+    </button>
+    <button class="nav-item" onclick="showView('contact', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.15 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.06 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92Z"/></svg>
+      Contacts
+    </button>
+    <button class="nav-item" onclick="showView('other', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      Other
+    </button>
+  </aside>
+
+  <main>
+    <!-- PROFILE -->
+    <div class="view active" id="view-profile">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">My Profile</h1>
+          <p class="section-sub">Your personal overview</p>
+        </div>
+        <button class="btn" onclick="openProfileModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          Edit profile
+        </button>
+      </div>
+      <div id="profileDisplay"></div>
+      <div id="statsBar" class="stats-bar"></div>
+    </div>
+
+    <!-- ALL -->
+    <div class="view" id="view-all">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">All Entries</h1>
+          <p class="section-sub" id="allCount"></p>
+        </div>
+      </div>
+      <div class="card-grid" id="grid-all"></div>
+    </div>
+
+    <!-- CATEGORY VIEWS -->
+    <div class="view" id="view-identity">
+      <div class="section-header">
+        <div><h1 class="section-title">Identity & IDs</h1><p class="section-sub">Passports, licenses, Aadhar, PAN, etc.</p></div>
+        <button class="btn btn-primary" onclick="openAddModal('identity')">+ Add</button>
+      </div>
+      <div class="card-grid" id="grid-identity"></div>
+    </div>
+
+    <div class="view" id="view-finance">
+      <div class="section-header">
+        <div><h1 class="section-title">Finance & Banking</h1><p class="section-sub">Bank accounts, cards, investments</p></div>
+        <button class="btn btn-primary" onclick="openAddModal('finance')">+ Add</button>
+      </div>
+      <div class="card-grid" id="grid-finance"></div>
+    </div>
+
+    <div class="view" id="view-medical">
+      <div class="section-header">
+        <div><h1 class="section-title">Medical & Health</h1><p class="section-sub">Insurance, prescriptions, records</p></div>
+        <button class="btn btn-primary" onclick="openAddModal('medical')">+ Add</button>
+      </div>
+      <div class="card-grid" id="grid-medical"></div>
+    </div>
+
+    <div class="view" id="view-contact">
+      <div class="section-header">
+        <div><h1 class="section-title">Contacts</h1><p class="section-sub">Emergency, family, and important contacts</p></div>
+        <button class="btn btn-primary" onclick="openAddModal('contact')">+ Add</button>
+      </div>
+      <div class="card-grid" id="grid-contact"></div>
+    </div>
+
+    <div class="view" id="view-other">
+      <div class="section-header">
+        <div><h1 class="section-title">Other</h1><p class="section-sub">Anything that doesn't fit elsewhere</p></div>
+        <button class="btn btn-primary" onclick="openAddModal('other')">+ Add</button>
+      </div>
+      <div class="card-grid" id="grid-other"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h2 class="modal-title" id="modalTitle">Add entry</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Title / Name</label>
+        <input type="text" id="f-title" placeholder="e.g. Aadhar Card, HDFC Savings Account…">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="f-category">
+            <option value="identity">Identity & IDs</option>
+            <option value="finance">Finance & Banking</option>
+            <option value="medical">Medical & Health</option>
+            <option value="contact">Contacts</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Sub-type / Label</label>
+          <input type="text" id="f-subtype" placeholder="e.g. Passport, Debit Card…">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Field 1 label</label>
+        <input type="text" id="f-key1" placeholder="e.g. Number, ID, Account No.">
+      </div>
+      <div class="form-group">
+        <label>Field 1 value</label>
+        <div class="pwd-wrap">
+          <input type="text" id="f-val1" placeholder="Value">
+          <button class="pwd-toggle" onclick="toggleMask('f-val1', this)" title="Toggle visibility">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Field 2 label (optional)</label>
+        <input type="text" id="f-key2" placeholder="e.g. Expiry, Branch, PIN">
+      </div>
+      <div class="form-group">
+        <label>Field 2 value</label>
+        <div class="pwd-wrap">
+          <input type="text" id="f-val2" placeholder="Value">
+          <button class="pwd-toggle" onclick="toggleMask('f-val2', this)" title="Toggle visibility">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Field 3 label (optional)</label>
+        <input type="text" id="f-key3" placeholder="e.g. IFSC, Contact, Notes">
+      </div>
+      <div class="form-group">
+        <label>Field 3 value</label>
+        <input type="text" id="f-val3" placeholder="Value">
+      </div>
+      <div class="form-group">
+        <label>Notes</label>
+        <textarea id="f-notes" placeholder="Any additional notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEntry()">Save entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <h2 class="modal-title">Edit profile</h2>
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-group"><label>Full name</label><input type="text" id="p-name" placeholder="Your full name"></div>
+        <div class="form-group"><label>Date of birth</label><input type="date" id="p-dob"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input type="tel" id="p-phone" placeholder="+91 …"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="p-email" placeholder="you@email.com"></div>
+      </div>
+      <div class="form-group"><label>Address</label><textarea id="p-address" placeholder="Home address"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Blood group</label>
+          <select id="p-blood">
+            <option value="">—</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Nationality</label><input type="text" id="p-nationality" placeholder="e.g. Indian"></div>
+      </div>
+      <div class="form-group"><label>Emergency contact</label><input type="text" id="p-emergency" placeholder="Name & phone"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('profileModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProfile()">Save profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW ENTRY MODAL -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <h2 class="modal-title" id="viewModalTitle"></h2>
+    <div id="viewModalContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="deleteEntryBtn">Delete</button>
+      <button class="btn" onclick="closeModal('viewModal')">Close</button>
+      <button class="btn btn-primary" id="editEntryBtn">Edit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'personalVault_v1';
+  const PROFILE_KEY = 'personalVault_profile';
+  let editingId = null;
+
+  function getEntries() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+  }
+  function saveEntries(arr) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+  }
+  function getProfile() {
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}'); } catch { return {}; }
+  }
+  function saveProfileData(p) {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+  }
+
+  const CAT_LABELS = { identity: 'Identity & IDs', finance: 'Finance & Banking', medical: 'Medical & Health', contact: 'Contacts', other: 'Other' };
+  const CAT_COLOR = { identity: '', finance: 'gold', medical: 'red', contact: '', other: 'gold' };
+
+  function showView(name, el) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    if (el) el.classList.add('active');
+    renderAll();
+  }
+
+  function renderAll() {
+    const entries = getEntries();
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = search ? entries.filter(e =>
+      (e.title + e.subtype + e.notes + Object.values(e.fields||{}).join(' ')).toLowerCase().includes(search)
+    ) : entries;
+
+    ['all','identity','finance','medical','contact','other'].forEach(cat => {
+      const grid = document.getElementById('grid-' + cat);
+      if (!grid) return;
+      const items = cat === 'all' ? filtered : filtered.filter(e => e.category === cat);
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12h6M12 9v6"/><circle cx="12" cy="12" r="9"/></svg>
+          <p>No entries yet.<br>Click "+ Add entry" to get started.</p>
+        </div>`;
+      } else {
+        grid.innerHTML = items.map(renderCard).join('');
+      }
+    });
+
+    const allCount = document.getElementById('allCount');
+    if (allCount) allCount.textContent = filtered.length + ' entries';
+
+    renderProfile();
+    renderStats(entries);
+  }
+
+  function renderCard(entry) {
+    const fields = entry.fields || {};
+    const keys = Object.keys(fields).slice(0, 3);
+    const colorClass = CAT_COLOR[entry.category] || '';
+    return `<div class="info-card">
+      <div class="info-card-header">
+        <span class="card-category ${colorClass}">${CAT_LABELS[entry.category] || entry.category}</span>
+        <span style="font-size:12px;color:var(--text3)">${entry.subtype || ''}</span>
+      </div>
+      <div class="info-card-title">${esc(entry.title)}</div>
+      <div class="info-card-body">
+        ${keys.map(k => `<div class="field-row">
+          <span class="field-label">${esc(k)}</span>
+          <span class="field-value sensitive">${maskValue(fields[k])}</span>
+        </div>`).join('')}
+        ${entry.notes ? `<div class="field-row"><span class="field-label">Notes</span><span class="field-value" style="color:var(--text2)">${esc(entry.notes)}</span></div>` : ''}
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-sm" onclick="viewEntry('${entry.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View
+        </button>
+        <button class="btn btn-sm" onclick="openEditModal('${entry.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+          Edit
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="deleteEntry('${entry.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Delete
+        </button>
+      </div>
+    </div>`;
+  }
+
+  function maskValue(v) {
+    if (!v) return '—';
+    if (v.length <= 4) return v;
+    return '••••' + v.slice(-4);
+  }
+
+  function renderProfile() {
+    const p = getProfile();
+    const el = document.getElementById('profileDisplay');
+    if (!el) return;
+    const initials = p.name ? p.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase() : '?';
+    el.innerHTML = `<div class="profile-hero">
+      <div class="avatar">${initials}</div>
+      <div style="flex:1">
+        <h2>${esc(p.name || 'Your Name')}</h2>
+        <p>${esc(p.email || 'Add your details →')}</p>
+        <div class="profile-fields">
+          ${pf('Phone', p.phone)}
+          ${pf('Date of birth', p.dob)}
+          ${pf('Blood group', p.blood)}
+          ${pf('Nationality', p.nationality)}
+          ${pf('Emergency', p.emergency)}
+          ${p.address ? pf('Address', p.address) : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function pf(label, value) {
+    if (!value) return '';
+    return `<div class="pf-item"><div class="pf-label">${label}</div><div class="pf-value">${esc(value)}</div></div>`;
+  }
+
+  function renderStats(entries) {
+    const bar = document.getElementById('statsBar');
+    if (!bar) return;
+    const total = entries.length;
+    const cats = {};
+    entries.forEach(e => { cats[e.category] = (cats[e.category]||0)+1; });
+    bar.innerHTML = `<div class="stat-pill"><strong>${total}</strong> total entries</div>` +
+      Object.entries(cats).map(([k,v]) => `<div class="stat-pill"><strong>${v}</strong> ${CAT_LABELS[k]||k}</div>`).join('');
+  }
+
+  function openAddModal(cat) {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = 'Add entry';
+    ['title','key1','val1','key2','val2','key3','val3','notes','subtype'].forEach(f => {
+      document.getElementById('f-'+f).value = '';
+    });
+    if (cat) document.getElementById('f-category').value = cat;
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function openEditModal(id) {
+    const entry = getEntries().find(e => e.id === id);
+    if (!entry) return;
+    editingId = id;
+    document.getElementById('modalTitle').textContent = 'Edit entry';
+    document.getElementById('f-title').value = entry.title || '';
+    document.getElementById('f-category').value = entry.category || 'other';
+    document.getElementById('f-subtype').value = entry.subtype || '';
+    document.getElementById('f-notes').value = entry.notes || '';
+    const fields = entry.fields || {};
+    const keys = Object.keys(fields);
+    document.getElementById('f-key1').value = keys[0] || '';
+    document.getElementById('f-val1').value = fields[keys[0]] || '';
+    document.getElementById('f-key2').value = keys[1] || '';
+    document.getElementById('f-val2').value = fields[keys[1]] || '';
+    document.getElementById('f-key3').value = keys[2] || '';
+    document.getElementById('f-val3').value = fields[keys[2]] || '';
+    document.getElementById('addModal').classList.add('open');
+  }
+
+  function saveEntry() {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) { showToast('Please enter a title'); return; }
+    const fields = {};
+    const key1 = document.getElementById('f-key1').value.trim();
+    const val1 = document.getElementById('f-val1').value.trim();
+    const key2 = document.getElementById('f-key2').value.trim();
+    const val2 = document.getElementById('f-val2').value.trim();
+    const key3 = document.getElementById('f-key3').value.trim();
+    const val3 = document.getElementById('f-val3').value.trim();
+    if (key1 && val1) fields[key1] = val1;
+    if (key2 && val2) fields[key2] = val2;
+    if (key3 && val3) fields[key3] = val3;
+    const entry = {
+      id: editingId || Date.now().toString(),
+      title,
+      category: document.getElementById('f-category').value,
+      subtype: document.getElementById('f-subtype').value.trim(),
+      fields,
+      notes: document.getElementById('f-notes').value.trim(),
+      updatedAt: Date.now()
+    };
+    const entries = getEntries();
+    if (editingId) {
+      const idx = entries.findIndex(e => e.id === editingId);
+      if (idx !== -1) entries[idx] = entry;
+    } else {
+      entries.unshift(entry);
+    }
+    saveEntries(entries);
+    closeModal('addModal');
+    renderAll();
+    showToast(editingId ? 'Entry updated' : 'Entry saved');
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('Delete this entry?')) return;
+    const entries = getEntries().filter(e => e.id !== id);
+    saveEntries(entries);
+    closeModal('viewModal');
+    renderAll();
+    showToast('Entry deleted');
+  }
+
+  function viewEntry(id) {
+    const entry = getEntries().find(e => e.id === id);
+    if (!entry) return;
+    document.getElementById('viewModalTitle').textContent = entry.title;
+    const fields = entry.fields || {};
+    document.getElementById('viewModalContent').innerHTML = `
+      <p style="font-size:12px;color:var(--text3);margin-bottom:1rem">${CAT_LABELS[entry.category]||entry.category}${entry.subtype ? ' — ' + entry.subtype : ''}</p>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${Object.entries(fields).map(([k,v]) => `
+          <div style="background:var(--bg);border-radius:8px;padding:12px 14px">
+            <div style="font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px">${esc(k)}</div>
+            <div style="font-size:15px;font-family:monospace;letter-spacing:.05em">${esc(v)}</div>
+          </div>`).join('')}
+        ${entry.notes ? `<div style="font-size:13px;color:var(--text2);padding:4px 0">${esc(entry.notes)}</div>` : ''}
+      </div>`;
+    document.getElementById('editEntryBtn').onclick = () => { closeModal('viewModal'); openEditModal(id); };
+    document.getElementById('deleteEntryBtn').onclick = () => deleteEntry(id);
+    document.getElementById('viewModal').classList.add('open');
+  }
+
+  function openProfileModal() {
+    const p = getProfile();
+    document.getElementById('p-name').value = p.name || '';
+    document.getElementById('p-dob').value = p.dob || '';
+    document.getElementById('p-phone').value = p.phone || '';
+    document.getElementById('p-email').value = p.email || '';
+    document.getElementById('p-address').value = p.address || '';
+    document.getElementById('p-blood').value = p.blood || '';
+    document.getElementById('p-nationality').value = p.nationality || '';
+    document.getElementById('p-emergency').value = p.emergency || '';
+    document.getElementById('profileModal').classList.add('open');
+  }
+
+  function saveProfile() {
+    saveProfileData({
+      name: document.getElementById('p-name').value.trim(),
+      dob: document.getElementById('p-dob').value,
+      phone: document.getElementById('p-phone').value.trim(),
+      email: document.getElementById('p-email').value.trim(),
+      address: document.getElementById('p-address').value.trim(),
+      blood: document.getElementById('p-blood').value,
+      nationality: document.getElementById('p-nationality').value.trim(),
+      emergency: document.getElementById('p-emergency').value.trim(),
+    });
+    closeModal('profileModal');
+    renderAll();
+    showToast('Profile saved');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function toggleMask(inputId, btn) {
+    const input = document.getElementById(inputId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ─── Lock / Auth ───
+  const PWD_KEY = 'vault_pwd_hash';
+
+  async function hashPwd(pwd) {
+    const enc = new TextEncoder().encode(pwd + 'vaultSalt_v1');
+    const buf = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  function getStoredHash() {
+    return localStorage.getItem(PWD_KEY) || null;
+  }
+
+  async function tryUnlock() {
+    const pwd = document.getElementById('lockInput').value;
+    if (!pwd) { shakeError('Please enter your password'); return; }
+    const stored = getStoredHash();
+    if (!stored) { shakeError('No password set. Use "Set a password" below.'); return; }
+    const h = await hashPwd(pwd);
+    if (h === stored) {
+      unlockVault();
+    } else {
+      shakeError('Incorrect password. Try again.');
+      document.getElementById('lockInput').value = '';
+      updateDots('');
+    }
+  }
+
+  function unlockVault() {
+    document.getElementById('lockScreen').classList.add('hidden');
+    document.getElementById('lockError').textContent = '';
+    document.getElementById('lockInput').value = '';
+    updateDots('');
+    renderAll();
+  }
+
+  function lockVault() {
+    document.getElementById('lockScreen').classList.remove('hidden');
+    document.getElementById('lockInput').focus();
+  }
+
+  function shakeError(msg) {
+    const input = document.getElementById('lockInput');
+    const err = document.getElementById('lockError');
+    err.textContent = msg;
+    input.classList.add('error');
+    setTimeout(() => input.classList.remove('error'), 400);
+  }
+
+  function onLockInput() {
+    const val = document.getElementById('lockInput').value;
+    updateDots(val);
+    document.getElementById('lockError').textContent = '';
+  }
+
+  function updateDots(val) {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('dot' + i).classList.toggle('filled', val.length > i);
+    }
+  }
+
+  function toggleLockMask() {
+    const input = document.getElementById('lockInput');
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+
+  function toggleSetup() {
+    const area = document.getElementById('changePwdArea');
+    document.getElementById('changePwdLabel').textContent = 'Set your password';
+    area.classList.toggle('open');
+    if (area.classList.contains('open')) document.getElementById('newPwd1').focus();
+  }
+
+  function toggleChangePwd() {
+    const area = document.getElementById('changePwdArea');
+    document.getElementById('changePwdLabel').textContent = 'Change password';
+    area.classList.toggle('open');
+    if (area.classList.contains('open')) document.getElementById('newPwd1').focus();
+  }
+
+  async function setNewPassword() {
+    const p1 = document.getElementById('newPwd1').value;
+    const p2 = document.getElementById('newPwd2').value;
+    if (!p1) { shakeError('Password cannot be empty'); return; }
+    if (p1 !== p2) { shakeError('Passwords do not match'); return; }
+    if (p1.length < 4) { shakeError('Use at least 4 characters'); return; }
+    const h = await hashPwd(p1);
+    localStorage.setItem(PWD_KEY, h);
+    document.getElementById('newPwd1').value = '';
+    document.getElementById('newPwd2').value = '';
+    document.getElementById('changePwdArea').classList.remove('open');
+    document.getElementById('lockSub').textContent = 'Password saved! Enter it to unlock.';
+    showToast('Password set successfully');
+  }
+
+  // Auto-lock on init
+  window.addEventListener('load', () => {
+    const stored = getStoredHash();
+    if (!stored) {
+      // No password yet — show setup hint
+      document.getElementById('lockSub').textContent = 'First time? Set a password below to secure your vault.';
+      toggleSetup();
+    }
+    document.getElementById('lockInput').focus();
+  });
+
+  // ─── Search
+  document.getElementById('searchInput').addEventListener('input', renderAll);
+
+  // Click outside modal to close
+  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+  });
+
+  // Init — vault renders after unlock, not on load
+</script>
+</body>
+</html>
